@@ -15,6 +15,10 @@ Users can upload or record speech via the web UI, which is then preprocessed and
 
 This project focuses on MLOps integration rather than training large models from scratch. It demonstrates best practices in experiment tracking, reproducibility, and maintainable deployment.
 
+#### GUI
+The user will interact with a GUI to record or upload the audio files.
+.... gui img
+
 #### Used Tools (with Pros & Cons)
 
 | Tool        | Purpose                              | Pros                                               | Cons                                                  |
