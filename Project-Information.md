@@ -76,15 +76,17 @@ This project is deployed using Azure App Service, which hosts a self-contained S
 
 ``` mermaid
 graph TD
-    subgraph Azure_App_Service[Azure App Service]
-        B[Streamlit App Container] --> C[App Code - Streamlit + Whisper]
-        B --> D[Data Directory - DVC-tracked audio + metadata]
-        B --> E[MLflow Client - local logging]
-    end
-
-    A[GitHub Repository] --> B
-    C --> D
-    C --> E
+ subgraph Azure_App_Service["Azure App Service"]
+        C["App Code - Streamlit + Whisper"]
+        B["Streamlit App Container"]
+        D["Data Directory - DVC-tracked audio + metadata"]
+        E["MLflow Client - local logging"]
+        F["Azure ML / AKS / Local Server"]
+  end
+    B --> C & D & E
+    A["GitHub Repository"] --> B
+    B <--> F
+    C --> D & E
 ```
 
 #### Components Overview
