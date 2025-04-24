@@ -16,8 +16,9 @@ Users can upload or record speech via the web UI, which is then preprocessed and
 This project focuses on MLOps integration rather than training large models from scratch. It demonstrates best practices in experiment tracking, reproducibility, and maintainable deployment.
 
 #### GUI
-The user will interact with a GUI to record or upload the audio files.
-.... gui img
+The user will interact with a GUI to record or upload the audio files. After processing the file in the application, the GUI will provide the possibility to play the audio file again and also provide the predicted emotion.
+
+![Mock of the GUI](https://github.com/scholfa/MLOpsEmotion/blob/main/doc/img/mock_GUI.drawio.svg)
 
 #### Used Tools (with Pros & Cons)
 
