@@ -18,8 +18,6 @@ MLOpsEmotion/
 ├── scripts/                # Preprocessing, inference, evaluation scripts
 ├── flows/                  # Prefect orchestration
 ├── .devcontainer/          # Dev environment config
-├── .vscode/                # Optional VS Code settings
-├── .secret/                # Local-only secrets (NOT committed)
 ```
 
 ## Quick Start
