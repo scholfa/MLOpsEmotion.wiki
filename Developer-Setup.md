@@ -81,6 +81,35 @@ When prompted, click **“Reopen in Container”**. VS Code will:
 DVC will configure the remote automatically using:
 `.devcontainer/configure_dvc_gdrive.sh`
 
+```bash
+#!/bin/bash
+
+echo "🔧 Configuring DVC GDrive remote..."
+
+if [[ -z "$GDRIVE_FOLDER_ID" ]]; then
+  echo "❌ GDRIVE_FOLDER_ID is not set!"
+  exit 1
+fi
+
+if [[ ! -f "/app/secret/gdrive-sa.json" ]]; then
+  echo "❌ Service account key file not found at /app/secret/gdrive-sa.json!"
+  exit 1
+fi
+
+# Export credentials as env variable
+export GDRIVE_CREDENTIALS_DATA="$(cat /app/secret/gdrive-sa.json)"
+
+# Clean existing remote if needed
+dvc remote remove mygdrive 2>/dev/null || true
+
+# Add and configure the remote
+dvc remote add -d mygdrive gdrive://$GDRIVE_FOLDER_ID
+dvc remote modify mygdrive gdrive_use_service_account true
+
+echo "✅ DVC remote 'mygdrive' configured."
+
+```
+
 ### 4. Run the System
 
 Inside the container:
