@@ -41,21 +41,43 @@ When prompted, click **“Reopen in Container”**. VS Code will:
 - Set up DVC, Prefect, MLflow, Streamlit
 
 ### 3. Configure Google Drive Remote
+1. Download the key and the folder ID from the repository secrets.
+2. Store the key locally in `project-root/secrets/gdrive-sa.json`
+3. Store the folder ID in `project-root/.env`
+4. Mount the the `project-root` and the `secrets` in your DevContainer setup
 
-Share a GDrive folder with your **service account email**, then set this in `.env`:
-
-```env
-GDRIVE_FOLDER_ID=your-folder-id
-```
-
-Mount the downloaded key via:
-
+#### Example for the devcontainer.json
 ```json
-"mounts": [
-  "source=${env:HOME}/.secrets/gdrive-sa.json,target=/app/secret/gdrive-key.json,type=bind"
-]
-```
+{
+  "name": "MLOps Emotion Dev",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/app",
+  "forwardPorts": [8501, 5000, 4200],
+  "mounts": [
+    "source=${env:HOME}/.secrets/gdrive-sa.json,target=/app/secret/gdrive-key.json,type=bind",
+    "type=bind,source=${env:SSH_AUTH_SOCK},target=/ssh-agent"
+  ],
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": "/ssh-agent"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "GitHub.vscode-pull-request-github"
+      ]
+    }
+  },
+  "postCreateCommand": "chmod +x .devcontainer/configure_dvc_gdrive.sh && bash .devcontainer/configure_dvc_gdrive.sh",
+  "postStartCommand": "bash"
+}
 
+```
 DVC will configure the remote automatically using:
 `.devcontainer/configure_dvc_gdrive.sh`
 
