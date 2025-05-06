@@ -3,5 +3,4 @@
 ### Content
 
 * [Project Information ](Project-Information)
-* [Containerized Workflow](Containerized-Workflow)
-  * [Developer Setup](Developer-Setup) 
+* [Developer Guide](Developer-Guide) 
