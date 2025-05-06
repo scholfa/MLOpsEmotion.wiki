@@ -1,5 +1,3 @@
-## Developer Guide
-
 This guide walks you through setting up, developing, debugging, and extending the **MLOpsEmotion** project.
 
 ---
