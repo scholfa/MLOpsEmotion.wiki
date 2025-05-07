@@ -46,7 +46,7 @@ cd MLOpsEmotion
 cp .env.example .env
 # Edit .env → set:
 #   GDRIVE_FOLDER_ID, MODEL_PATH,
-#   PREFECT_API_URL, INFERENCE_API_URL
+#   PREFECT_API_URL
 
 # 3. Configure DVC remote once
 dvc remote add -d mygdrive gdrive://$GDRIVE_FOLDER_ID
@@ -56,6 +56,7 @@ dvc remote modify mygdrive \
 dvc remote modify mygdrive \
   gdrive_service_account_user_email your-service-account@…iam.gserviceaccount.com
 ```
+Nice setup guide for the dvc git initialization on [Medium](https://medium.com/@ajithkumarv/setting-up-a-workflow-with-dvc-google-drive-and-github-actions-f3775de4bf63)
 
 ---
 
