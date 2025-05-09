@@ -173,25 +173,5 @@ To play a bit with DVC you can find here a little list of commands. Run them in 
    dvc metrics diff
    ```
 
-4. **Compare Metrics Across Multiple Commits**  
-   Compare metrics across a range of commits:
-   ```bash
-   dvc metrics diff --rev HEAD~5..HEAD
-   ```
-
-5. **Compare Experiment Metrics**  
-   Compare metrics between experiments:
-   ```bash
-   dvc exp diff
-   ```
-
-6. **Visualize Metrics**  
-   Use `dvc plots` for visualizing metrics:
-   - Show plots:
-     ```bash
-     dvc plots show
-     ```
-   - Compare plots:
-     ```bash
-     dvc plots diff
-     ```
+4. **...more**  
+   [more fancy things in the official doc](https://dvc.org/doc/command-reference/metrics)
