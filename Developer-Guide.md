@@ -18,22 +18,28 @@ Users upload or record audio via a Streamlit UI, which triggers a DVC + Prefect 
 * **DVC** for data/versioning
 * **Prefect 3** (Orion) for orchestration & workers
 * **MLflow 2** for metrics/model tracking
-* **Two-container architecture**:
 
+
+* **Two-container architecture**:
   * **app** (UI, DVC, Prefect server & worker, MLflow)
   * **inference** (PyTorch + FastAPI / Uvicorn)
 
 ---
 
 ### Prerequisites
-
-* **Podman** + **podman-compose** (or Docker + docker-compose)
+* **Linux** for the storage of the secrets (i was lazy and used a absolut path in docker-compose)
+* **Podman** + **podman-compose** (or Docker + docker-compose if you change the makefile...)
 * **Python 3.12** on host
-* **Git**, **DVC 3.x**, **Prefect 3.x CLI**, **MLflow 2.x CLI**
-* A Google service-account JSON at `~/.secrets/gdrive-sa.json`
-* A Google Drive folder ID (set in `.env`)
+* **Git**
+* A Google service-account JSON at `~/.secrets/gdrive-sa.json`, provided through our Teams-Group... if you are a part of it
+* A Google Drive folder ID (set in `.env`), also provided through our Teams-Group...
 
 ---
+### Project-Team Setup
+
+To skip the "First-Time Setup" of DVC, environment variables and secrets, use the files provided through `Teams` and copy them to the following locations.
+![DVC and .env setup](https://github.com/scholfa/MLOpsEmotion/blob/main/doc/img/scrnsht_path_for_env_var.png)
+![Secrets path](https://github.com/scholfa/MLOpsEmotion/blob/main/doc/img/scrnsht_path_for_secrets.png)
 
 ### First-Time Setup
 
@@ -56,7 +62,7 @@ dvc remote modify mygdrive \
 dvc remote modify mygdrive \
   gdrive_service_account_user_email your-service-account@…iam.gserviceaccount.com
 ```
-Nice setup guide for the dvc git initialization on [Medium](https://medium.com/@ajithkumarv/setting-up-a-workflow-with-dvc-google-drive-and-github-actions-f3775de4bf63)
+Nice setup guide for the dvc git initialization on [Medium from @ajithkumar](https://medium.com/@ajithkumarv/setting-up-a-workflow-with-dvc-google-drive-and-github-actions-f3775de4bf63)
 
 ---
 
@@ -93,12 +99,18 @@ MLOpsEmotion/
 
 ### Build & Run (Containers)
 
+There are more useful commands in the makefile... but these are the once I used the most.
+
 ```bash
 make build    # builds app & inference images
 make up       # starts all services in detached mode
+make down     # stops all services
+make clean    # cleanup the whole thing 
 make logs     # follows all logs
 make status   # shows container status
 ```
+
+Once everything is up and running (check logs to see the progress) you can access the tools as shown below:
 
 * **Streamlit UI** → [http://localhost:8501/](http://localhost:8501)
 * **MLflow UI**   → [http://localhost:5000/](http://localhost:5000)
@@ -107,214 +119,79 @@ make status   # shows container status
 
 ---
 
-### Development Workflows
+### DVC
+To play a bit with DVC you can find here a little list of commands. Run them in the terminal of the App-Container. We only make local commits in the container (nothing is actually committed to our repository) Keep this in mind e.g. when you want to compare metrics, you will first have to run a few pipelines otherwise there are no local commits to compare with...
 
-#### Local “Bare-Metal” Python Dev
-
-1. **Virtualenv & install**
-
+#### Fundamentals
+1. **Initialize DVC**  
    ```bash
-   python3.12 -m venv .venv
-   source .venv/bin/activate
-   pip install --upgrade pip
-   pip install -r requirements-app.txt
+   dvc init
    ```
-2. **Run services** in separate terminals:
+   Sets up DVC in your repository.
 
-   * **Streamlit**:
-
-     ```bash
-     streamlit run app/streamlit_app.py
-     ```
-   * **MLflow**:
-
-     ```bash
-     mlflow ui --port 5000
-     ```
-   * **Prefect**:
-
-     ```bash
-     prefect server start --host 0.0.0.0 --port 4200
-     prefect worker start --work-queue default-pool
-     ```
-   * **Inference API**:
-
-     ```bash
-     pip install -r requirements-inference.txt
-     uvicorn scripts.inference_api:app --reload --host 0.0.0.0 --port 8000 --app-dir .
-     ```
-3. **Trigger pipeline**:
-
+2. **Track Data**  
    ```bash
-   python flows/dvc_pipeline.py
+   dvc add <file_or_directory>
+   ```
+   Tracks files or directories with DVC.
+
+3. **Push Data to Remote**  
+   ```bash
+   dvc push
+   ```
+   Uploads tracked data to remote storage.
+
+4. **Pull Data from Remote**  
+   ```bash
+   dvc pull
+   ```
+   Downloads tracked data from remote storage.
+
+5. **Reproduce Pipelines**  
+   ```bash
+   dvc repro
+   ```
+   Re-runs pipeline stages with outdated outputs.
+
+#### Working with Metrics
+1. **Define Metrics**  
+   Add metrics to your dvc.yaml file:
+   ```yaml
+   metrics:
+     - metrics.json
    ```
 
-#### Container-based Dev with Bind-Mounts
+2. **Show Metrics**  
+   Display the current metrics:
+   ```bash
+   dvc metrics show
+   ```
 
-Create `docker-compose.override.yml`:
+3. **Compare Metrics Between Commits**  
+   Compare metrics between the latest commit and the previous one:
+   ```bash
+   dvc metrics diff
+   ```
 
-```yaml
-version: "3.9"
-services:
-  app:
-    volumes:
-      - ./:/app:cached
-  inference:
-    working_dir: /app
-    volumes:
-      - ./:/app:cached
-    command:
-      - uvicorn
-      - scripts.inference_api:app
-      - --reload
-      - --host
-      - "0.0.0.0"
-      - --port
-      - "8000"
-      - --app-dir
-      - /app
-```
+4. **Compare Metrics Across Multiple Commits**  
+   Compare metrics across a range of commits:
+   ```bash
+   dvc metrics diff --rev HEAD~5..HEAD
+   ```
 
-```bash
-podman-compose \
-  -f docker-compose.yml \
-  -f docker-compose.override.yml \
-  up
-```
+5. **Compare Experiment Metrics**  
+   Compare metrics between experiments:
+   ```bash
+   dvc exp diff
+   ```
 
-#### VS Code Dev Container (with SSH Forwarding)
-
-**`.devcontainer/devcontainer.json`:**
-
-```jsonc
-{
-  "name": "MLOpsEmotion Dev",
-  "dockerComposeFile": [
-    "../docker-compose.yml",
-    "../docker-compose.override.yml"
-  ],
-  "service": "app",
-  "workspaceFolder": "/app",
-  "forwardPorts": [8501,5000,4200,8000],
-  "mounts": [
-    "source=${env:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,ro",
-    "source=${env:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
-  ],
-  "remoteEnv": {
-    "SSH_AUTH_SOCK": "/ssh-agent"
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": ["ms-python.python"]
-    }
-  },
-  "postCreateCommand": "pip install -r requirements-app.txt"
-}
-```
-
----
-
-### Workflow & Triggering
-
-1. **Upload** `.wav` in UI → `data/raw/`
-2. **Run Pipeline** → Prefect worker performs DVC stages, optional mock train, `dvc push`
-3. **Artifacts** in volume & GDrive; MLflow shows metrics; Streamlit displays timeline
-
----
-
-### Manual DVC Commands
-
-```bash
-make preprocess    # python scripts/preprocess.py
-make metadata      # python scripts/metadata.py
-make inference     # python scripts/inference.py
-make evaluate      # python scripts/evaluate_model.py
-make dvc-repro     # dvc repro
-make dvc-push      # dvc push
-```
-
----
-
-### Makefile
-
-```makefile
-COMPOSE      := podman-compose
-PROJECT_NAME := mlopsemotion
-
-.PHONY: all build build-app build-inference up down logs status \
-        preprocess metadata inference evaluate dvc-repro dvc-push \
-        pipeline run-pipeline clean
-
-all: build up
-
-build-app:
-	$(COMPOSE) build app
-
-build-inference:
-	$(COMPOSE) build inference
-
-build: build-app build-inference
-
-up:
-	$(COMPOSE) up -d
-
-down:
-	$(COMPOSE) down
-
-logs:
-	$(COMPOSE) logs -f
-
-status:
-	$(COMPOSE) ps
-
-preprocess:
-	python scripts/preprocess.py
-
-metadata:
-	python scripts/metadata.py
-
-inference:
-	python scripts/inference.py
-
-evaluate:
-	python scripts/evaluate_model.py
-
-dvc-repro:
-	dvc repro
-
-dvc-push:
-	dvc push
-
-run-pipeline:
-	python flows/dvc_pipeline.py
-
-pipeline: build up run-pipeline
-
-clean: down
-	podman image rm mlopsemotion-app mlopsemotion-inference || true
-	podman volume rm ${PROJECT_NAME}_app-data || true
-```
-
----
-
-### Health-Checks & Ordering
-
-To ensure **inference** is ready before **app**:
-
-```yaml
-# in docker-compose.yml
-services:
-  inference:
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 5s; timeout: 2s; retries: 5
-
-  app:
-    depends_on:
-      inference:
-        condition: service_healthy
-```
-
-Your **entrypoint.sh** already polls MLflow & Prefect before starting Streamlit.
-
----
+6. **Visualize Metrics**  
+   Use `dvc plots` for visualizing metrics:
+   - Show plots:
+     ```bash
+     dvc plots show
+     ```
+   - Compare plots:
+     ```bash
+     dvc plots diff
+     ```
