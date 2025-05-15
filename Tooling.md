@@ -5,7 +5,7 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 - **PyTorch**: Inference and retraining of the models.
 
 ## 2. Data Management
-- **DVC**: Tracks data and model versions.
+- **DVC + Git**: Tracks data and model versions.
 - **Google Drive**: Large file storage.
 
 ## 3. Feature Extraction and Preprocessing
