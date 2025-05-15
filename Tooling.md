@@ -5,11 +5,12 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 
 ## 2. Data Management
 - **DVC**: Tracks data and model versions.
-- **SoundFile**: Audio file handling.
+- **Google Drive**: Large file storage.
 
 ## 3. Feature Extraction and Preprocessing
-- **Librosa**: Feature extraction from audio
-- **Numpy**: Preprocessing the data (e.g. Normalization)
+- **SoundFile**: Audio file handling and feature extraction.
+- **Librosa**: Feature extraction from audio.
+- **Numpy**: Preprocessing the data (e.g. Normalization).
 
 ## 4. MLOps Tools
 - **Prefect**: Orchestrates the DVC pipeline.
@@ -28,4 +29,4 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 - **Logging**: Outputs are stored in `data/metadata` for debugging and monitoring.
 
 ## 8. Documentation
-- **Wiki**: Repository wiki for documentation
+- **Wiki**: Repository wiki for documentation.
