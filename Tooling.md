@@ -26,3 +26,6 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 ## 7. Testing and Logging
 - **Custom Scripts**: Scripts generate logs and metrics.
 - **Logging**: Outputs are stored in `data/metadata` for debugging and monitoring.
+
+## 8. Documentation
+- **Wiki**: Repository wiki for documentation
