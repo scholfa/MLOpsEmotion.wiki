@@ -5,7 +5,7 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 
 ## 2. Data Management
 - **DVC**: Tracks data and model versions.
-- **SoundFile**: For audio file handling.
+- **SoundFile**: Audio file handling.
 
 ## 3. Feature Extraction and Preprocessing
 - **Librosa**: Feature extraction from audio
