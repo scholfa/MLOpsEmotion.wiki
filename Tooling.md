@@ -2,6 +2,7 @@ The **MLOpsEmotion** project uses various tools and technologies to streamline d
 
 ## 1. Machine Learning Framework
 - **Transformers**: Pre-trained models for audio classification (e.g., Hugging Face).
+- **PyTorch**: Inference and retraining of the models.
 
 ## 2. Data Management
 - **DVC**: Tracks data and model versions.
